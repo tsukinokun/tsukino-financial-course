@@ -95,6 +95,8 @@ export const FIGURES: Figure[] = [
 
   f("kokusai-floor", "個人向け国債の金利の下限（年率）", "0.05％", "https://www.mof.go.jp/jgbs/individual/kojinmuke/main/outline/index.html"),
   f("yokin-hogo", "預金保険で保護される元本", "1,000万円", "https://www.fsa.go.jp/policy/payoff/index.html"),
+  f("seiho-hogo", "生命保険契約者保護機構の補償（責任準備金等に対する割合）", "90％", "https://laws.e-gov.go.jp/law/410M50000040124"),
+  f("shinyou-hosho", "信用取引の委託保証金率", "30％以上", "https://laws.e-gov.go.jp/law/328M50000040075"),
   f("toushi-hogo", "投資者保護基金の補償の上限", "1,000万円", "https://laws.e-gov.go.jp/law/340CO0000000321"),
 
   // ---- 不動産 ----
