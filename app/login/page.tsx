@@ -141,7 +141,7 @@ function SignIn() {
 
   return (
     <section className="auth">
-      <p className="auth-eyebrow">入廷手続</p>
+      <p className="auth-eyebrow">受付手続</p>
       <h1 className="auth-title">ログイン</h1>
       <p>ログインすると、合格記録と公式カードがアカウントに保存され、別の端末でも続きから学べます。ログイン前にこの端末で進めた分も引き継がれます。</p>
 
