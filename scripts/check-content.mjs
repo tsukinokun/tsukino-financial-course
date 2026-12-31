@@ -1,0 +1,128 @@
+// 本文・テスト・公式カード・数字の台帳の対応を点検する。`npm run check` で実行。
+// 別の場所の content を調べるときは CONTENT_DIR を指定する（検査そのもののテスト用）。
+import fs from "node:fs";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import matter from "gray-matter";
+
+const contentDir = path.resolve(process.env.CONTENT_DIR ?? "content");
+const lessonDir = path.join(contentDir, "lessons");
+const quizDir = path.join(contentDir, "quizzes");
+const load = (name) => import(pathToFileURL(path.join(contentDir, name)).href);
+
+const { ALL_LESSONS } = await load("curriculum.ts");
+const { CARDS } = await load("cards.ts");
+const { FIGURES, AS_OF } = await load("figures.ts");
+const { GLOSSARY } = await load("glossary.ts");
+
+let errors = 0;
+const err = (m) => {
+  errors++;
+  console.error("✗ " + m);
+};
+const unique = (ids, what) => {
+  const seen = new Set();
+  for (const id of ids) {
+    if (seen.has(id)) err(`${what} ${id} が重複している`);
+    seen.add(id);
+  }
+  return seen;
+};
+
+/** 「1,219,000円」「24％」「3億5,000万円」などから数を取り出す */
+function parseAmount(text) {
+  const t = text.replace(/,/g, "").replace(/[０-９．]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
+  const m = t.match(/^(?:約|年額|月額)?\s*(-?)(?:([\d.]+)億)?(?:([\d.]+)万)?([\d.]+)?/);
+  if (!m || (!m[2] && !m[3] && !m[4])) return NaN;
+  const v = Number(m[2] ?? 0) * 1e8 + Number(m[3] ?? 0) * 1e4 + Number(m[4] ?? 0);
+  return m[1] ? -v : v;
+}
+
+// slug は進捗の保存キー兼URL。重複は不可
+const slugs = unique(ALL_LESSONS.map((l) => l.slug), "slug");
+const cardIds = unique(CARDS.map((c) => c.id), "公式カード");
+unique(FIGURES.map((f) => f.id), "数字");
+const figures = new Map(FIGURES.map((f) => [f.id, f]));
+
+for (const f of FIGURES) {
+  if (!/^https:\/\/[^/]+\.(go|or)\.jp\//.test(f.source)) err(`figures.ts: ${f.id} の出典が公的機関の URL ではない`);
+}
+// 1級は試験ごとに基準日が違うので、基準日の照合は1級を除く
+for (const c of CARDS) {
+  if (!c.source) err(`cards.ts: ${c.id} に出典がない`);
+  if (c.asOf && c.grade !== 1 && c.asOf !== AS_OF) err(`cards.ts: ${c.id} の基準日（${c.asOf}）が講座の基準日（${AS_OF}）と違う`);
+}
+
+const usedCards = new Map();
+const usedFigures = new Set();
+let calcs = 0;
+const files = fs.readdirSync(lessonDir).filter((f) => f.endsWith(".mdx"));
+
+for (const file of files) {
+  const slug = file.replace(/\.mdx$/, "");
+  if (!slugs.has(slug)) err(`${slug}: curriculum.ts に slug がない`);
+  const { data, content } = matter(fs.readFileSync(path.join(lessonDir, file), "utf8"));
+  if (!data.asOf) err(`${slug}: frontmatter に asOf がない`);
+  else if (!slug.startsWith("fp1-") && data.asOf !== AS_OF) err(`${slug}: 基準日（${data.asOf}）が講座の基準日（${AS_OF}）と違う`);
+  if (!content.includes("<Summary>")) err(`${slug}: 「今日のまとめ」がない`);
+  if (data.card) {
+    if (!cardIds.has(data.card)) err(`${slug}: 公式カード ${data.card} が cards.ts にない`);
+    if (usedCards.has(data.card)) err(`${slug}: 公式カード ${data.card} は ${usedCards.get(data.card)} でも使われている`);
+    usedCards.set(data.card, slug);
+  }
+
+  const qf = path.join(quizDir, `${slug}.json`);
+  if (!fs.existsSync(qf)) {
+    err(`${slug}: テスト ${slug}.json がない`);
+    continue;
+  }
+  const quizText = fs.readFileSync(qf, "utf8");
+  const { questions } = JSON.parse(quizText);
+  if (questions.length !== 5) err(`${slug}: テストが${questions.length}問（5問にする）`);
+  questions.forEach((q, i) => {
+    const at = `${slug} 第${i + 1}問`;
+    if (!q.q || !q.explanation) err(`${at}: 問題文か解説がない`);
+    if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer >= q.choices.length) return err(`${at}: answer が選択肢の範囲外`);
+    if (new Set(q.choices).size !== q.choices.length) err(`${at}: 同じ選択肢がある`);
+    // 計算問題の検算（円未満は四捨五入。小数の答えは表示の桁まで）
+    if (q.calc !== undefined) {
+      calcs++;
+      if (!/^[\d.+\-*/() ]+$/.test(q.calc)) return err(`${at}: calc に使えない文字がある`);
+      const got = Function(`"use strict";return (${q.calc})`)();
+      const text = q.choices[q.answer];
+      const want = parseAmount(text);
+      const digits = /万|億/.test(text) ? 0 : (text.match(/\d\.(\d+)/)?.[1].length ?? 0);
+      if (Number.isNaN(want) || Math.abs(got - want) > 0.5 * 10 ** -digits + 1e-6) err(`${at}: 検算が合わない（式 ${got}、選択肢「${text}」）`);
+    }
+  });
+
+  // 数字の照合：台帳の今の値が、本文かテストに書かれているか
+  for (const id of data.figures ?? []) {
+    const f = figures.get(id);
+    if (!f) {
+      err(`${slug}: 数字 ${id} が figures.ts にない`);
+      continue;
+    }
+    usedFigures.add(id);
+    if (!content.includes(f.value) && !quizText.includes(f.value)) err(`${slug}: 「${f.name}」の今の値「${f.value}」が本文にもテストにもない（書き直しが必要）`);
+    if (f.later && !content.includes(f.later.value)) err(`${slug}: 「${f.name}」は${f.later.from}に「${f.later.value}」へ変わるが、本文に説明がない`);
+    if (data.asOf && data.asOf !== f.asOf) err(`${slug}: 基準日（${data.asOf}）と数字 ${id} の基準日（${f.asOf}）が違う`);
+  }
+}
+
+for (const f of fs.readdirSync(quizDir)) if (!files.includes(f.replace(/\.json$/, ".mdx"))) err(`${f}: 対応する本文がない`);
+
+// 振り仮名の辞書：読みはひらがなだけ、空の語は不可
+for (const [word, reading] of Object.entries(GLOSSARY)) {
+  if (!word.trim()) err(`glossary.ts: 空の用語がある`);
+  if (!/^[ぁ-ゖー・]+$/.test(reading)) err(`glossary.ts: 「${word}」の読み「${reading}」がひらがなだけになっていない`);
+}
+
+for (const id of cardIds) if (!usedCards.has(id)) console.warn(`△ 公式カード ${id} はどのレッスンでも使われていない`);
+
+console.log(
+  errors
+    ? `\n${errors}件の問題があります`
+    : `✓ ${files.length}回分すべて問題なし（全${ALL_LESSONS.length}回、検算${calcs}問、使用中の数字${usedFigures.size}件）`,
+);
+process.exit(errors ? 1 : 0);
