@@ -144,6 +144,8 @@ const GRADE1_SAME = [
   "shinyou-hosho", "nisa-tsumitate", "nisa-growth", "nisa-total", "nisa-age", "yokin-hogo", "toushi-hogo",
   // D タックス
   "tax-kiso-min", "tax-kiso-max", "tax-kyuyo-min", "tax-kyuyo-max", "tax-fuyou-limit", "tax-fuyou-general", "tax-fuyou-specific", "tax-fuyou-elder", "tax-fuyou-elder-home", "tax-spouse", "tax-hitorioya", "tax-kafu", "tax-iryou-base", "tax-iryou-max", "loan-credit-rate", "loan-credit-income",
+  // E 不動産
+  "kubun-tatekae", "takken-low", "kotei-rate", "sale-long", "sale-short", "sale-home",
 ];
 const GRADE1_CHANGED: Record<string, string> = {
   "iryou-kogaku": "85,800円＋（医療費－286,000円）×1％",
