@@ -74,7 +74,7 @@ export function LineChart(props: {
   const names = props.xnames ? split(props.xnames) : tx.map((v) => fmt(v, 1));
 
   // 端のラベルが近すぎるときは上下に離し、細い線で結ぶ
-  const gap = concept ? 18 : 33;
+  const gap = concept ? 18 : 35;
   const labels = ss.map((s, i) => ({ i, at: sy(s.pts.at(-1)![1]), y: sy(s.pts.at(-1)![1]) })).sort((a, b) => a.at - b.at);
   labels.forEach((l, k) => {
     if (k) l.y = Math.max(l.y, labels[k - 1].y + gap);
@@ -95,9 +95,9 @@ export function LineChart(props: {
           </g>
         ))}
         {tx.map((v, i) => (
-          <text key={v} x={sx(v)} y={B + 17} textAnchor="middle" className="vz-tick">{names[i]}</text>
+          <text key={v} x={sx(v)} y={B + 20} textAnchor="middle" className="vz-tick">{names[i]}</text>
         ))}
-        <text x={(L + W - R) / 2} y={B + 36} textAnchor="middle" className="vz-axis">{x}</text>
+        <text x={(L + W - R) / 2} y={B + 38} textAnchor="middle" className="vz-axis">{x}</text>
         {ref && (
           <g>
             <line x1={L} x2={W - R} y1={sy(num(ref[1], "line"))} y2={sy(num(ref[1], "line"))} className="vz-ref" />
@@ -121,7 +121,7 @@ export function LineChart(props: {
             {Math.abs(ly - at) > 3 && <line x1={W - R + 2} y1={at} x2={W - R + 9} y2={ly} className="vz-leader" />}
             <circle cx={sx(ss[i].pts.at(-1)![0])} cy={at} r={4.5} className={`vz-dot s${i + 1}`} />
             <text x={W - R + 11} y={ly + (concept ? 4 : -2)} className="vz-name">{ends[i]}</text>
-            {!concept && <text x={W - R + 11} y={ly + 13} className="vz-val">{endVal(ss[i].pts.at(-1)![1])}</text>}
+            {!concept && <text x={W - R + 11} y={ly + 15} className="vz-val">{endVal(ss[i].pts.at(-1)![1])}</text>}
           </g>
         ))}
       </svg>
