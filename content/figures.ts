@@ -138,6 +138,8 @@ const GRADE1_SAME = [
   "kenpo-rate", "kaigo-rate", "kyouiku-senmon", "iryou-shussan", "loan-flat35-max", "loan-flat35-area",
   "loan-kyouiku", "loan-souryou", "shoukibo-max", "koyou-rate-worker", "koyou-rate-employer", "koyou-kounenrei",
   "ideco-no1", "ideco-no2",
+  // B リスク
+  "seiho-hogo", "tax-seiho", "tax-seiho-total", "tax-jishin", "inherit-insurance",
 ];
 const GRADE1_CHANGED: Record<string, string> = {
   "iryou-kogaku": "85,800円＋（医療費－286,000円）×1％",
