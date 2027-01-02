@@ -86,8 +86,27 @@ function checkVisuals(slug, content) {
     const want = spec.split(" ");
     for (const a of got) if (!want.some((w) => w.replace("!", "") === a)) err(`${slug}: <${name}> に使えない属性 ${a} がある`);
     for (const w of want) if (w.endsWith("!") && !got.includes(w.slice(0, -1))) err(`${slug}: <${name}> に ${w.slice(0, -1)} がない`);
+    checkValues(slug, name, body);
     const scene = name === "Scene" && body.match(/name="([^"]*)"/)?.[1];
     if (scene && !scenes.has(scene)) err(`${slug}: 挿絵 ${scene} が components/scenes にない`);
+  }
+}
+
+// 区切り方は components/Diagram.tsx の split と同じ（数の3桁区切りのコンマでは切らない）
+const split = (t = "") => t.split(/(?<!\d),|,(?!\d{3}(?!\d))/).map((x) => x.trim()).filter(Boolean);
+/** 棒・滝・バランスの図の値が数か。「800万円まで:15,800万円超:23」のようなコンマの取り違えもここで見つかる */
+function checkValues(slug, name, body) {
+  const attr = (a) => body.match(new RegExp(`\\b${a}="([^"]*)"`))?.[1];
+  const rows = (a) => split(attr(a)).map((x) => [x.split(":")[0], x.slice(x.indexOf(":") + 1).trim(), x.includes(":")]);
+  const bad = ([n, v, ok], count) => {
+    const vs = v.replace(/,/g, "").split(/\s+/);
+    if (!ok || vs.length !== count || vs.some((x) => x === "" || !Number.isFinite(Number(x)))) err(`${slug}: <${name}> の「${n}」の値「${v}」が正しくない`);
+  };
+  if (name === "BarChart") rows("items").forEach((r) => bad(r, split(attr("parts")).length || 1));
+  if (name === "Waterfall") rows("items").forEach((r) => r[1] !== "=" && bad(r, 1));
+  if (name === "Balance") {
+    const sums = ["left", "right"].map((a) => rows(a).reduce((t, r) => (bad(r, 1), t + Number(r[1].replace(/,/g, ""))), 0));
+    if (Math.abs(sums[0] - sums[1]) > 1e-6) err(`${slug}: <Balance> の左右の合計が違う（${sums.join(" と ")}）`);
   }
 }
 
@@ -106,6 +125,8 @@ for (const file of files) {
   else if (data.asOf !== base) err(`${slug}: 基準日（${data.asOf}）が講座の基準日（${base}）と違う`);
   const stray = content.match(/^(?:\d+\. |- )?(?:[TY] |!(?:formula|calc|point|caution|update|term|article|sum)\b).*/m);
   if (stray) err(`${slug}: 原稿の記号が残っている「${stray[0].slice(0, 30)}」`);
+  const bold = content.match(/="[^"\n]*\*\*[^"\n]*"/);
+  if (bold) err(`${slug}: 属性の中に太字の記号がある（そのまま表示される）「${bold[0].slice(0, 40)}」`);
   if (!content.includes("<Summary>")) err(`${slug}: 「今日のまとめ」がない`);
   checkVisuals(slug, content);
   if (data.card) {

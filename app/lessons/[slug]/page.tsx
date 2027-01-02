@@ -5,7 +5,7 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
 import remarkCjkFriendly from "remark-cjk-friendly";
 import remarkFurigana from "@/lib/remark-furigana";
-import { findLesson } from "@/content/curriculum";
+import { ALL_LESSONS, findLesson } from "@/content/curriculum";
 import { findCard } from "@/content/cards";
 import { publishedLessons, readLesson, readQuiz } from "@/lib/content";
 import { mdxComponents } from "@/components/mdx";
@@ -98,7 +98,7 @@ export default async function LessonPage({ params }: Props) {
           </Link>
         ) : (
           <Link href="/" className="pager-next">
-            講座一覧へ ▶<span>続きは準備中です</span>
+            講座一覧へ ▶<span>{lesson.number === ALL_LESSONS.length ? "最後の回です。おつかれさまでした" : "続きは準備中です"}</span>
           </Link>
         )}
       </nav>
