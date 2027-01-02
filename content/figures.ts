@@ -130,6 +130,23 @@ export const FIGURES: Figure[] = [
   f("shoukibo-rental", "小規模宅地等の特例の面積（貸付事業用）", "200㎡", `${NTA}/sozoku/4124.htm`),
 ];
 
+// 1級の基準日（AS_OF_1）の値。確かめた数字だけを、分野ごとに並べる
+const GRADE1_SAME = [
+  // A ライフ（2027年1月2日に確認）
+  "nenkin-kiso-full", "nenkin-kokunen-premium", "nenkin-qualify", "nenkin-kuriage", "nenkin-kurisage", "nenkin-zairou",
+  "nenkin-child", "nenkin-kousei-rate", "nenkin-kakyu", "nenkin-shougai1", "nenkin-kafu-kasan", "nenkin-teigaku",
+  "kenpo-rate", "kaigo-rate", "kyouiku-senmon", "iryou-shussan", "loan-flat35-max", "loan-flat35-area",
+  "loan-kyouiku", "loan-souryou", "shoukibo-max", "koyou-rate-worker", "koyou-rate-employer", "koyou-kounenrei",
+  "ideco-no1", "ideco-no2",
+];
+const GRADE1_CHANGED: Record<string, string> = {
+  "iryou-kogaku": "85,800円＋（医療費－286,000円）×1％",
+};
+for (const x of FIGURES) {
+  if (GRADE1_SAME.includes(x.id)) x.grade1 = "same";
+  else if (GRADE1_CHANGED[x.id]) x.grade1 = GRADE1_CHANGED[x.id];
+}
+
 const TICKER_IDS = [
   "nenkin-kiso-full",
   "nenkin-kokunen-premium",
