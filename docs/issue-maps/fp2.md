@@ -11,7 +11,7 @@
 | D 消費税 | fp2-tax-consumption |
 | D 会社、役員間および会社間の税務 | fp2-tax-officer |
 | D 決算書と法人税申告書 | fp2-tax-statement / analysis |
-| D 諸外国の税制度 | 置き場所を執筆の前に決める |
+| D 諸外国の税制度 | `fp2-tax-corplocal` に短く入れた |
 | F 事業承継対策、事業と経営 | fp2-inherit-company / succession |
 
 ほかの中項目は3級と同じ名前で、内容が深くなる。
