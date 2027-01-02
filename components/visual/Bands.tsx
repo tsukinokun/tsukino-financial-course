@@ -66,8 +66,17 @@ export function Balance({ title, heads, left, right, unit = "", note }: { title:
   if (Math.abs(sums[0] - sums[1]) > 1e-6) throw new Error(`Balance「${title}」の左右の合計が違う（${sums.join(" と ")}）`);
   const hs = split(heads);
   const H = 190;
+  // 小さすぎて文字が入らない項目は、読める高さまで広げ、その分をほかの項目から比例で引く
+  const MIN = 17;
+  const heights = cols.map((c, i) => {
+    const raw = c.map((r) => (r.v / sums[i]) * H);
+    const rest = H - raw.filter((h) => h < MIN).length * MIN;
+    const big = raw.filter((h) => h >= MIN).reduce((t, h) => t + h, 0);
+    return raw.map((h) => (h < MIN ? MIN : (h * rest) / big));
+  });
+  const widened = cols.some((c, i) => c.some((r) => (r.v / sums[i]) * H < MIN));
   return (
-    <Frame title={title} note={note}>
+    <Frame title={title} note={[note, widened && "小さい項目は、文字が読めるように実際の割合より大きく描いています。"].filter(Boolean).join(" ") || undefined}>
       <svg className="vz" viewBox={`0 0 ${W} ${H + 46}`} role="img" aria-label={`${title}。${cols.map((c, i) => `${hs[i]}は${c.map((r) => `${r.name}${fmt(r.v)}${unit}`).join("、")}`).join("。")}`}>
         {cols.map((c, i) => {
           const x = i * 182;
@@ -76,7 +85,7 @@ export function Balance({ title, heads, left, right, unit = "", note }: { title:
             <g key={i}>
               <text x={x + 89} y={14} textAnchor="middle" className="vz-name">{hs[i]}</text>
               {c.map((r, k) => {
-                const h = (r.v / sums[0]) * H;
+                const h = heights[i][k];
                 const at = y;
                 y += h;
                 const small = h < 20;
