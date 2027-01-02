@@ -6,3 +6,6 @@ next-env.d.ts
 .vercel
 .env*
 !.env.example
+
+# 試験団体のPDF（再配布しない）
+/docs/sources/

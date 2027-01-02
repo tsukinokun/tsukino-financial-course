@@ -19,6 +19,8 @@ card: estate-building
 
 </Formula>
 
+<Plot title="道路に接する長さで決まる" kind="access" size="2.5 1.8" />
+
 <Talk who="tsukino">
 昔からある4m未満の細い道も、指定を受ければ道路と認められます。その代わり、道の**中心線から2m**下がった線を、道路と敷地の境目とみなします。これを**セットバック**といいます。
 </Talk>
@@ -35,6 +37,10 @@ card: estate-building
 2. 使える敷地：10 ×（12 － 0.5）＝ **115㎡**
 
 </Calc>
+
+<Plot title="上から見たセットバック" kind="setback" size="10 12 3" />
+
+<Scene name="building-views" title="建蔽率と容積率は、見る向きが違う" />
 
 ## ■ 建蔽率：上から見た広さ
 
@@ -61,6 +67,8 @@ card: estate-building
 2. 200 × 0.8 ＝ **160㎡**
 
 </Calc>
+
+<Plot title="200㎡の敷地に、建蔽率80％" kind="cover" size="200 80" />
 
 ## ■ 容積率：全部の階を足した広さ
 
@@ -89,6 +97,8 @@ card: estate-building
 
 </Calc>
 
+<Plot title="150㎡の敷地に、容積率160％" kind="floor" size="150 160 3" note="同じ広さの階を3つ重ねた例です。" />
+
 <Talk who="you">
 指定が200％でも、道が狭いと使い切れないんですね。
 </Talk>
@@ -106,6 +116,8 @@ card: estate-building
 3. 合計：**210㎡**（全体の建蔽率は 210 ÷ 300 ＝ 70％）
 
 </Calc>
+
+<Plot title="それぞれ計算して、足す" kind="split" size="100 50 200 80" />
 
 <Point>
 

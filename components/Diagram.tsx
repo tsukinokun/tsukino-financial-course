@@ -10,20 +10,20 @@
 type Node = { id: string; label: string };
 type Edge = { from: string; to: string; label: string; both: boolean; plain: boolean };
 
-const split = (s = "") =>
+export const split = (s = "") =>
   s
     .split(/(?<!\d),|,(?!\d{3}(?!\d))/)
     .map((x) => x.trim())
     .filter(Boolean);
 
-const pair = (s: string): [string, string] => {
+export const pair = (s: string): [string, string] => {
   const i = s.indexOf(":");
   return i < 0 ? [s, ""] : [s.slice(0, i).trim(), s.slice(i + 1).trim()];
 };
 
-const lines = (s: string) => s.split("／").map((x) => x.trim()).filter(Boolean);
+export const lines = (s: string) => s.split("／").map((x) => x.trim()).filter(Boolean);
 
-function Frame({ title, note, children }: { title?: string; note?: string; children: React.ReactNode }) {
+export function Frame({ title, note, children }: { title?: string; note?: string; children: React.ReactNode }) {
   return (
     <figure className="diagram">
       {title && (

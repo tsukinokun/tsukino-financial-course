@@ -14,10 +14,14 @@ export type Figure = {
   asOf: string;
   source: string;
   later?: { value: string; from: string };
+  /** 1級の基準日（AS_OF_1）の値。確かめて同じなら "same"。書いていない数字は1級の回で使えない */
+  grade1?: string;
 };
 
 /** いまの講座の基準日。変えると npm run check が、書き直しの必要な回とカードを一覧にする */
 export const AS_OF = "2026年4月1日";
+/** 1級の基準日（2027年1月の学科試験）。5月の学科試験も、例年の並びなら同じ日 */
+export const AS_OF_1 = "2026年10月1日";
 const NTA = "https://www.nta.go.jp/taxes/shiraberu/taxanswer";
 const NENKIN_KISO = "https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/jukyu-yoken/20150401-02.html";
 const NENKIN_GUIDE = "https://www.nenkin.go.jp/service/pamphlet/kyufu.files/LK03.pdf";

@@ -9,9 +9,14 @@ const TAG = /<\/?[A-Za-z][^"'>]*(?:"[^"]*"[^"'>]*)*\/?>/g;
 // 図の部品などの、読ませたい文字が入っている属性
 const TEXT_ATTRS = /\b(title|name|nodes|edges|steps|items|left|right|heads|note)="([^"]*)"/g;
 
+// グラフや模式図は、数の並びを索引に入れず、題と注だけを読む
+const DRAWN = /^<(LineChart|BarChart|Waterfall|StepChart|LoanChart|FamilyTree|Bands|Balance|Plot|Scene)\b/;
+
 function attrText(tag: string): string {
   const out: string[] = [];
+  const drawn = DRAWN.test(tag);
   for (const m of tag.matchAll(TEXT_ATTRS)) {
+    if (drawn && m[1] !== "title" && m[1] !== "note") continue;
     let v = m[2];
     if (m[1] === "nodes" || m[1] === "edges" || m[1] === "items" || m[1] === "steps") {
       // "A:売主,B:買主" や "A>B:売買" の記号を区切りにする

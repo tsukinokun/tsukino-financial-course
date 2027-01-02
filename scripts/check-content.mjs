@@ -12,7 +12,7 @@ const load = (name) => import(pathToFileURL(path.join(contentDir, name)).href);
 
 const { ALL_LESSONS } = await load("curriculum.ts");
 const { CARDS } = await load("cards.ts");
-const { FIGURES, AS_OF } = await load("figures.ts");
+const { FIGURES, AS_OF, AS_OF_1 } = await load("figures.ts");
 const { GLOSSARY } = await load("glossary.ts");
 
 let errors = 0;
@@ -47,10 +47,48 @@ const figures = new Map(FIGURES.map((f) => [f.id, f]));
 for (const f of FIGURES) {
   if (!/^https:\/\/[^/]+\.(go|or)\.jp\//.test(f.source)) err(`figures.ts: ${f.id} の出典が公的機関の URL ではない`);
 }
-// 1級は試験ごとに基準日が違うので、基準日の照合は1級を除く
+// 1級だけは基準日が違う（figures.ts の AS_OF_1）
 for (const c of CARDS) {
   if (!c.source) err(`cards.ts: ${c.id} に出典がない`);
-  if (c.asOf && c.grade !== 1 && c.asOf !== AS_OF) err(`cards.ts: ${c.id} の基準日（${c.asOf}）が講座の基準日（${AS_OF}）と違う`);
+  const base = c.grade === 1 ? AS_OF_1 : AS_OF;
+  if (c.asOf && c.asOf !== base) err(`cards.ts: ${c.id} の基準日（${c.asOf}）が講座の基準日（${base}）と違う`);
+}
+
+// 図の部品と、使ってよい属性（! は必須）。属性の書き間違いは画面に何も出ないことがあるので、ここで止める
+const VISUALS = {
+  Parties: "title nodes! edges note",
+  Timeline: "title items! note",
+  Flow: "title steps! note",
+  Compare: "title heads! left! right! note",
+  LineChart: "title! series! x! y! unit xticks xnames ymin ymax line concept values note",
+  BarChart: "title! items! parts unit max note",
+  Waterfall: "title! items! unit note",
+  StepChart: "title! steps! max! at x note",
+  LoanChart: "title! amount! rate! years! note",
+  FamilyTree: "title! me! spouse children parents siblings note",
+  Bands: "title! rows! x xticks! xnames note",
+  Balance: "title! heads! left! right! unit note",
+  Plot: "title! kind! size! note",
+  Layers: "title! cols rows! note",
+  Sheet: "title! doc! rows! note",
+  Scene: "title! name! note",
+  Practice: "q!",
+};
+const sceneSrc = fs.readFileSync(path.resolve("components/scenes/index.tsx"), "utf8");
+const scenes = new Set([...sceneSrc.slice(sceneSrc.indexOf("export const SCENES")).matchAll(/^  "?([a-z][a-z0-9-]*)"?: \{$/gm)].map((m) => m[1]));
+let visuals = 0;
+function checkVisuals(slug, content) {
+  for (const [, name, body] of content.matchAll(/<([A-Z]\w*)((?:[^"'>]|"[^"]*")*)>/g)) {
+    const spec = VISUALS[name];
+    if (!spec) continue;
+    if (name !== "Practice") visuals++;
+    const got = [...body.replace(/"[^"]*"/g, '""').matchAll(/([A-Za-z]\w*)/g)].map((m) => m[1]);
+    const want = spec.split(" ");
+    for (const a of got) if (!want.some((w) => w.replace("!", "") === a)) err(`${slug}: <${name}> に使えない属性 ${a} がある`);
+    for (const w of want) if (w.endsWith("!") && !got.includes(w.slice(0, -1))) err(`${slug}: <${name}> に ${w.slice(0, -1)} がない`);
+    const scene = name === "Scene" && body.match(/name="([^"]*)"/)?.[1];
+    if (scene && !scenes.has(scene)) err(`${slug}: 挿絵 ${scene} が components/scenes にない`);
+  }
 }
 
 const usedCards = new Map();
@@ -61,10 +99,13 @@ const files = fs.readdirSync(lessonDir).filter((f) => f.endsWith(".mdx"));
 for (const file of files) {
   const slug = file.replace(/\.mdx$/, "");
   if (!slugs.has(slug)) err(`${slug}: curriculum.ts に slug がない`);
+  const grade1 = slug.startsWith("fp1-");
+  const base = grade1 ? AS_OF_1 : AS_OF;
   const { data, content } = matter(fs.readFileSync(path.join(lessonDir, file), "utf8"));
   if (!data.asOf) err(`${slug}: frontmatter に asOf がない`);
-  else if (!slug.startsWith("fp1-") && data.asOf !== AS_OF) err(`${slug}: 基準日（${data.asOf}）が講座の基準日（${AS_OF}）と違う`);
+  else if (data.asOf !== base) err(`${slug}: 基準日（${data.asOf}）が講座の基準日（${base}）と違う`);
   if (!content.includes("<Summary>")) err(`${slug}: 「今日のまとめ」がない`);
+  checkVisuals(slug, content);
   if (data.card) {
     if (!cardIds.has(data.card)) err(`${slug}: 公式カード ${data.card} が cards.ts にない`);
     if (usedCards.has(data.card)) err(`${slug}: 公式カード ${data.card} は ${usedCards.get(data.card)} でも使われている`);
@@ -83,6 +124,8 @@ for (const file of files) {
     const at = `${slug} 第${i + 1}問`;
     if (!q.q || !q.explanation) err(`${at}: 問題文か解説がない`);
     if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer >= q.choices.length) return err(`${at}: answer が選択肢の範囲外`);
+    const ox = q.choices.join() === "○,×";
+    if (/^fp[12]-/.test(slug) && !ox && q.choices.length !== 4) err(`${at}: 選択肢が${q.choices.length}つ（2級・1級は4つにする）`);
     if (new Set(q.choices).size !== q.choices.length) err(`${at}: 同じ選択肢がある`);
     // 計算問題の検算（円未満は四捨五入。小数の答えは表示の桁まで）
     if (q.calc !== undefined) {
@@ -104,9 +147,11 @@ for (const file of files) {
       continue;
     }
     usedFigures.add(id);
-    if (!content.includes(f.value) && !quizText.includes(f.value)) err(`${slug}: 「${f.name}」の今の値「${f.value}」が本文にもテストにもない（書き直しが必要）`);
-    if (f.later && !content.includes(f.later.value)) err(`${slug}: 「${f.name}」は${f.later.from}に「${f.later.value}」へ変わるが、本文に説明がない`);
-    if (data.asOf && data.asOf !== f.asOf) err(`${slug}: 基準日（${data.asOf}）と数字 ${id} の基準日（${f.asOf}）が違う`);
+    if (grade1 && f.grade1 === undefined) err(`${slug}: 数字 ${id} は、1級の基準日（${AS_OF_1}）の値をまだ確かめていない`);
+    const value = grade1 && f.grade1 && f.grade1 !== "same" ? f.grade1 : f.value;
+    if (!content.includes(value) && !quizText.includes(value)) err(`${slug}: 「${f.name}」の今の値「${value}」が本文にもテストにもない（書き直しが必要）`);
+    if (f.later && f.later.value !== value && !content.includes(f.later.value)) err(`${slug}: 「${f.name}」は${f.later.from}に「${f.later.value}」へ変わるが、本文に説明がない`);
+    if (!grade1 && data.asOf && data.asOf !== f.asOf) err(`${slug}: 基準日（${data.asOf}）と数字 ${id} の基準日（${f.asOf}）が違う`);
   }
 }
 
@@ -123,6 +168,6 @@ for (const id of cardIds) if (!usedCards.has(id)) console.warn(`△ 公式カー
 console.log(
   errors
     ? `\n${errors}件の問題があります`
-    : `✓ ${files.length}回分すべて問題なし（全${ALL_LESSONS.length}回、検算${calcs}問、使用中の数字${usedFigures.size}件）`,
+    : `✓ ${files.length}回分すべて問題なし（全${ALL_LESSONS.length}回、検算${calcs}問、使用中の数字${usedFigures.size}件、図${visuals}個）`,
 );
 process.exit(errors ? 1 : 0);
