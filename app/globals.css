@@ -2412,6 +2412,8 @@ svg.vz {
 .prose .sheet-row dd { margin: 0; font-variant-numeric: tabular-nums; }
 .sheet-row dd span { display: block; }
 .practice-block .block-tag { background: var(--brown); }
+[data-theme="dark"] .practice-block .block-tag { color: #24170e; }
+[data-theme="dark"] .compare-vs { color: #f29a9a; }
 .practice-block summary { cursor: pointer; font-weight: 700; color: var(--link); }
 @media print {
   .diagram { break-inside: avoid; }
