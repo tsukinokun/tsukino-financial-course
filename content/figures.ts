@@ -146,6 +146,8 @@ const GRADE1_SAME = [
   "tax-kiso-min", "tax-kiso-max", "tax-kyuyo-min", "tax-kyuyo-max", "tax-fuyou-limit", "tax-fuyou-general", "tax-fuyou-specific", "tax-fuyou-elder", "tax-fuyou-elder-home", "tax-spouse", "tax-hitorioya", "tax-kafu", "tax-iryou-base", "tax-iryou-max", "loan-credit-rate", "loan-credit-income",
   // E 不動産
   "kubun-tatekae", "takken-low", "kotei-rate", "sale-long", "sale-short", "sale-home",
+  // F 相続
+  "gift-basic", "gift-spouse", "gift-seisan", "inherit-basic", "inherit-spouse", "inherit-return", "shoukibo-home", "shoukibo-business", "shoukibo-rental",
 ];
 const GRADE1_CHANGED: Record<string, string> = {
   "iryou-kogaku": "85,800円＋（医療費－286,000円）×1％",
