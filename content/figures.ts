@@ -51,6 +51,12 @@ export const FIGURES: Figure[] = [
   f("nenkin-kakyu", "配偶者の加給年金（特別加算を含む、年額）", "423,700円", NENKIN_GUIDE),
   f("nenkin-shougai1", "障害基礎年金の1級（年額）", "1,059,125円", NENKIN_SHIORI),
 
+  f("nenkin-kafu-kasan", "中高齢寡婦加算（年額）", "635,500円", "https://www.nenkin.go.jp/service/jukyu/seido/izokunenkin/jukyu-yoken/20150424.html"),
+  f("nenkin-teigaku", "経過的加算の計算に使う定額単価", "1,766円", NENKIN_GUIDE),
+  f("kenpo-rate", "協会けんぽの平均保険料率", "9.9％", "https://www.kyoukaikenpo.or.jp/LP/2026hokenryou/"),
+  f("kaigo-rate", "協会けんぽの介護保険料率", "1.62％", "https://www.kyoukaikenpo.or.jp/LP/2026hokenryou/"),
+  f("kyouiku-senmon", "専門実践教育訓練給付の最大の割合", "80％", "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/jinzaikaihatsu/kyouiku.html"),
+
   // ---- 医療 ----
   f("iryou-kogaku", "高額療養費の自己負担限度額（年収 約370万〜770万円）", "80,100円＋（医療費－267,000円）×1％", "https://www.kyoukaikenpo.or.jp/g3/cat320/sb3170/sbb31709/1945-268/", { value: "85,800円＋（医療費－286,000円）×1％", from: "2026年8月" }),
   f("iryou-shussan", "出産育児一時金", "50万円", "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryouhoken/shussan/index.html"),
