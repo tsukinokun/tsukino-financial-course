@@ -191,11 +191,15 @@ export function Waterfall({ title, items, unit = "", note }: { title: string; it
     run += d;
     return { name, from, to: run, kind: d < 0 ? "minus" : from === 0 ? "sum" : "plus" };
   });
-  const top = Math.max(...rows.flatMap((r) => [r.from, r.to]));
+  // 途中でマイナスになる図は、0の線を右へずらして描く
+  const ends = rows.flatMap((r) => [r.from, r.to]);
+  const top = Math.max(0, ...ends);
+  const low = Math.min(0, ...ends);
+  if (top === low) throw new Error(`Waterfall「${title}」の値がすべて0`);
   const val = (r: (typeof rows)[0]) => `${r.kind === "minus" ? "－" : r.kind === "plus" ? "＋" : ""}${fmt(r.kind === "sum" ? r.to : Math.abs(r.to - r.from), 1)}${unit}`;
   const row = 46;
   const H = rows.length * row + 2;
-  const s = (v: number) => (v / top) * (W - 2);
+  const s = (v: number) => ((v - low) / (top - low)) * (W - 2);
   return (
     <Frame title={title} note={note}>
       <svg className="vz" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${title}。${rows.map((r) => `${r.name} ${val(r)}`).join("、")}`}>
@@ -209,6 +213,7 @@ export function Waterfall({ title, items, unit = "", note }: { title: string; it
               <text x={W} y={y - 5} textAnchor="end" className="vz-val">{val(r)}</text>
               <rect x={0} y={y} width={W} height={18} rx={3} className="vz-track" />
               <rect x={a} y={y} width={Math.max(b - a, 1.5)} height={18} rx={3} className={`vz-fill ${r.kind === "sum" ? "s1" : r.kind === "minus" ? "s2" : "s3"}`} />
+              {low < 0 && <line x1={s(0)} x2={s(0)} y1={y - 2} y2={y + 20} className="vz-base" />}
               {k < rows.length - 1 && <line x1={s(r.to)} x2={s(r.to)} y1={y + 18} y2={y + row} className="vz-leader" />}
             </g>
           );
