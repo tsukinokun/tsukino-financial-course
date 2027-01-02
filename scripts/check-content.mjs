@@ -104,6 +104,8 @@ for (const file of files) {
   const { data, content } = matter(fs.readFileSync(path.join(lessonDir, file), "utf8"));
   if (!data.asOf) err(`${slug}: frontmatter に asOf がない`);
   else if (data.asOf !== base) err(`${slug}: 基準日（${data.asOf}）が講座の基準日（${base}）と違う`);
+  const stray = content.match(/^(?:\d+\. |- )?(?:[TY] |!(?:formula|calc|point|caution|update|term|article|sum)\b).*/m);
+  if (stray) err(`${slug}: 原稿の記号が残っている「${stray[0].slice(0, 30)}」`);
   if (!content.includes("<Summary>")) err(`${slug}: 「今日のまとめ」がない`);
   checkVisuals(slug, content);
   if (data.card) {
