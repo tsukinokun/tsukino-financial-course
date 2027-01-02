@@ -36,7 +36,7 @@ npm run build
 | `scripts/check-content.mjs` | `npm run check` の中身 |
 | `docs/issue-maps/` | 試験の細目と目次の対応 |
 | `docs/visual-map.md` | 入門・3級で、どの回に何の図を入れたか |
-| `docs/update.md` | 更新の手順、次に変わる数字、確かめきれていない数字 |
+| `docs/update.md` | 更新の手順、次に変わる数字、公式の決まりがない数字 |
 
 ## 大切にしていること
 
