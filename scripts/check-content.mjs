@@ -31,7 +31,7 @@ const unique = (ids, what) => {
 
 /** 「1,219,000円」「24％」「3億5,000万円」などから数を取り出す */
 function parseAmount(text) {
-  const t = text.replace(/,/g, "").replace(/[０-９．]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
+  const t = text.replace(/,/g, "").replace(/^－/, "-").replace(/[０-９．]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
   const m = t.match(/^(?:約|年額|月額)?\s*(-?)(?:([\d.]+)億)?(?:([\d.]+)万)?([\d.]+)?/);
   if (!m || (!m[2] && !m[3] && !m[4])) return NaN;
   const v = Number(m[2] ?? 0) * 1e8 + Number(m[3] ?? 0) * 1e4 + Number(m[4] ?? 0);

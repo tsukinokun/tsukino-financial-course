@@ -140,6 +140,8 @@ const GRADE1_SAME = [
   "ideco-no1", "ideco-no2",
   // B リスク
   "seiho-hogo", "tax-seiho", "tax-seiho-total", "tax-jishin", "inherit-insurance",
+  // C 金融
+  "shinyou-hosho", "nisa-tsumitate", "nisa-growth", "nisa-total", "nisa-age", "yokin-hogo", "toushi-hogo",
 ];
 const GRADE1_CHANGED: Record<string, string> = {
   "iryou-kogaku": "85,800円＋（医療費－286,000円）×1％",
